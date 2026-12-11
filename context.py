@@ -13,7 +13,7 @@ complex_choices = ["image", "model", "loss_function", "penalty_function",
 # these variable are also allowed to load in paths
 load_in_paths = ["image", "initial_image"]
 dict_choices = ["optimizer_kwargs", "scheduler_kwargs"]
-types = {"seed": "int", "penalty_lambda": "float", "max_iter": "int", "stop_criterion": "float",
+types = {"seed": "int", "penalty_lambda": "float | list[float]", "max_iter": "int", "stop_criterion": "float",
          "stop_iters_to_check": "int", "method": "str", "k": "int", "p": "int", "q": "int",
          "initial_noise": "float", "change_scale_criterion": "float", "ctf_iters_to_check": "int",
          "coarse_to_fine": "str", "minmax": "str", "metric_tradeoff_lambda": "None | float",
