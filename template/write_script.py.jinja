@@ -12,6 +12,10 @@ import warnings
 app = App()
 
 
+def list_of_floats_to_path(v):
+    return "_".join(f"{i:.2e}" for i in v)
+
+
 def dict_str_to_path(v):
     for char in ["{", "}", " ", "'",'"']:
         v = v.replace(char, "")
@@ -131,6 +135,11 @@ def main(
         path_vals["{{ key }}"] = path_kw
         vals["{{ key }}"] = kw
         {%- endfor %}
+        {%- if "penalty_lambda" in render_simple_params %}
+        # this might be a list
+        if isinstance(path_vals.get("penalty_lambda", 1), list):
+            path_vals["penalty_lambda"] = list_of_floats_to_path(path_vals["penalty_lambda"])
+        {%- endif %}
         outfile = base_out / path_template.format(**path_vals)
         if outfile.exists():
             warnings.warn(f"{outfile=} exists, skipping...")
