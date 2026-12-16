@@ -16,12 +16,10 @@ jobs:
         with:
           enable-cache: true
       - name: Install the project
-        # need to do this in a separate directory so that the version of
-        # plenoptic (and everything) isn't determined by this repo's
-        # pyproject.toml
+        # need to remove the toml so that the version of plenoptic (and
+        # everything) isn't determined by this repo's pyproject.toml
         run: |
-          mkdir tmp
-          cd tmp
+          rm pyproject.toml
           uv python install
           uv venv -p 3.13
           uv pip install torch --index-url https://download.pytorch.org/whl/cpu
@@ -29,8 +27,7 @@ jobs:
       - name: Check if Penalties released
         shell: bash
         run: |
-          cd tmp
-          uv run python -c "import plenoptic as po; assert not hasattr(po.regularize, 'Penalties')"
+          uv run python -c "import plenoptic as po; print(po.__version__); assert not hasattr(po.regularize, 'Penalties')"
           if [[ "$?" == 1 ]]; then
               echo "plenoptic Penalties object released, update pyproject.toml to set min version and assume included"
           fi
