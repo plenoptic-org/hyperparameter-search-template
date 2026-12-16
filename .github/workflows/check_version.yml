@@ -1,4 +1,4 @@
-name: build
+name: Check for Penalties in released plenoptic
 on:
   workflow_dispatch:
   schedule:
