@@ -150,11 +150,27 @@ def main(
         "out_path": out_path,
         "image_path": img_path,
         {%- if animate %}"animate_path": ani_path,{%- endif %}
-        {% if optimized_synthesis %}"synthesis_loss": synth.losses[-1].item(),
-        "synthesis_penalty": synth.penalties[-1].item(),{%- endif %}
+        {% if optimized_synthesis %}"synthesis_loss": synth.losses[-1].item(),{%- endif %}
         "device": str(device),
         "dtype": str(dtype),
     })
+    {% if optimized_synthesis %}
+    if hasattr(po.regularize, "Penalties"):
+        data.pop("penalty_function")
+        data.pop("penalty_lambda")
+        pen_lmbda = synth.penalty_lambda
+        if pen_lmbda.numel() == 1:
+            pen_lmbda = [synth.penalty_lambda] * len(synth.penalty_function)
+        to_iter = zip(synth.penalties[-1], pen_lmbda, synth.penalty_function.names)
+        for i, (pen, lmbda, func) in enumerate(to_iter):
+            data.update({
+                f"synthesis_penalty_{i}": pen.item(),
+                f"penalty_lambda_{i}": lmbda.item(),
+                f"penalty_function_{i}": func,
+            })
+    else:
+        data.update({"synthesis_penalty": synth.penalties[-1].item()})
+    {%- endif %}
     csv_path = out_path.with_suffix(".csv")
     pd.DataFrame(data, index=[0]).to_csv(csv_path, index=False)
 

@@ -6,7 +6,8 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "cyclopts",
-    "plenoptic",
+    # needed for Penalties support, once that's merged in main, update this to main and then, after release, remove it
+    "plenoptic @ git+https://github.com/plenoptic-org/plenoptic.git@penalty_chains",
     "altair",
     "pandas",
     "torch",

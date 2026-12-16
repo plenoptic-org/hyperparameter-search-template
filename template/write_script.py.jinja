@@ -14,9 +14,8 @@ app = App()
 
 
 def to_nice_str(v):
-    if isinstance(v, float):
-        if abs(v) > 1000 or abs(v) < 1:
-            v = f"{v:.2e}"
+    if isinstance(v, float) and (abs(v) > 1000 or abs(v) < 1):
+        v = f"{v:.2e}"
     elif isinstance(v, list):
         v = json.dumps([to_nice_str(v_) for v_ in v])
     else:

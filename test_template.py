@@ -15,6 +15,7 @@ DEFAULTS = {
     "int": [1, [1, 10]],
     "float": [0.5, [0.5, 1.5]],
     "None | float": [None, [None, 1]],
+    "float | list[float]": [0.5, [0.5, 1.5], ["[0.5, 1.5], [1.5, 2.5]"]],
 }
 PARAMS = OrderedDict(
     {
@@ -110,6 +111,10 @@ def construct_data(synth_params, synth_name, search_params, all_params=None):
         to_search["optimizer_kwargs"] = OPTIMIZER_KWARGS
     if "scheduler" in to_search:
         to_search["scheduler_kwargs"] = SCHEDULER_KWARGS
+    # when searching over penalty lambda, we'll use multiple values, in which
+    # case we need to have multiple penalty functions
+    if "penalty_lambda" in to_search:
+        default_choice["penalty_function"] = "test_files/multi_penalties.py"
     for vals in itertools.product(*to_search.values()):
         choice = default_choice.copy()
         choice.update(dict(zip(to_search.keys(), vals)))
